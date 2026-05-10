@@ -24,11 +24,10 @@ public class CryptoUtilImpl {
         cipher.init(Cipher.ENCRYPT_MODE, keySpec);
         return cipher.doFinal(message.getBytes(StandardCharsets.UTF_8));
     }
-    public static byte[] decryptFromAES(String encryptedMessage, String secret) throws Exception {
+    public static byte[] decryptFromAES(byte[] encryptedMessage, String secret) throws Exception {
         Cipher cipher = Cipher.getInstance("AES");
-        byte[] decodedFromBase64 = Base64.getDecoder().decode(encryptedMessage);
         SecretKeySpec keySpec = new SecretKeySpec(secret.getBytes(), 0, secret.length(),"AES");
         cipher.init(Cipher.DECRYPT_MODE, keySpec);
-        return cipher.doFinal(decodedFromBase64);
+        return cipher.doFinal(encryptedMessage);
     }
 }

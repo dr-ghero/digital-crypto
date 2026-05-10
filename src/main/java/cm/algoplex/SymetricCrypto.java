@@ -14,7 +14,8 @@ public class SymetricCrypto {
 
         //========================= DECRYPT WITH ALGO AES =========================
         String encryptedMessage = "uuECaBjfU2pczkmBQUMR2w==";
-        byte[] bytes = CryptoUtilImpl.decryptFromAES(encryptedMessage, secret);
+        byte[] decodedFromBase64 = Base64.getDecoder().decode(encryptedMessage);
+        byte[] bytes = CryptoUtilImpl.decryptFromAES(decodedFromBase64, secret);
         String decryptedMessage = new String(bytes);
         System.out.println(decryptedMessage);
     }
