@@ -33,7 +33,7 @@ public class CryptoUtilImpl {
         cipher.init(Cipher.DECRYPT_MODE, keySpec);
         return cipher.doFinal(encryptedMessage);
     }
-    public static KeyPair generateKeyPair() throws NoSuchAlgorithmException {
+    public static KeyPair generateRSAKeyPair() throws NoSuchAlgorithmException {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
         keyPairGenerator.initialize(512); // La taille commence à partir de 512
         return keyPairGenerator.generateKeyPair();
