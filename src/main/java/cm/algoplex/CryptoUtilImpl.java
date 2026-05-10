@@ -3,6 +3,9 @@ package cm.algoplex;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
 public class CryptoUtilImpl {
@@ -29,5 +32,10 @@ public class CryptoUtilImpl {
         SecretKeySpec keySpec = new SecretKeySpec(secret.getBytes(), 0, secret.length(),"AES");
         cipher.init(Cipher.DECRYPT_MODE, keySpec);
         return cipher.doFinal(encryptedMessage);
+    }
+    public static KeyPair generateKeyPair() throws NoSuchAlgorithmException {
+        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+        keyPairGenerator.initialize(512); // La taille commence à partir de 512
+        return keyPairGenerator.generateKeyPair();
     }
 }
