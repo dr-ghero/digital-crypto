@@ -8,7 +8,7 @@ public class SymetricCrypto {
         //================== ENCRYPT WITH AES ALGO ==============================
         String message = "Hello World!";
         String secret = "azerty_azerty_az"; // la clé doit avoir un nombre de caratère prédéfinie à des tailles règlementaire ex : 64, 128 etc...
-        byte[] encryptedAESData = CryptoUtilImpl.encryptToAES(message, secret);
+        byte[] encryptedAESData = CryptoUtilImpl.encryptToAES(message.getBytes(), secret);
         String encodedEncryptedData = Base64.getEncoder().encodeToString(encryptedAESData);
         System.out.println(encodedEncryptedData);
 
