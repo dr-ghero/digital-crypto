@@ -7,11 +7,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
 public class CryptoUtilImpl {
-    public static String encodeToBase64(String message) {
-        return Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8)); // Code ascii de chaque caractère en sortie
+    public static String encodeToBase64(byte[] message) { // Code ascii de chaque caractère en sortie
+        return Base64.getEncoder().encodeToString(message);
     }
     public static String decodeFromBase64(String base64Message) {
         return new String(Base64.getDecoder().decode(base64Message.getBytes(StandardCharsets.UTF_8)));
@@ -34,21 +36,44 @@ public class CryptoUtilImpl {
         cipher.init(Cipher.DECRYPT_MODE, keySpec);
         return cipher.doFinal(encryptedMessage);
     }
+
+    public static String encryptToRSA(String message, byte[] publicKeyFromCert) throws Exception {
+        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+        PublicKey publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(publicKeyFromCert));
+
+        Cipher cipher = Cipher.getInstance("RSA");
+        cipher.init(Cipher.ENCRYPT_MODE, publicKey);
+        byte[] bytes = cipher.doFinal(message.getBytes());
+        return encodeToBase64(bytes);
+    }
+
+    public static String decryptFromRSA(String encryptedMessage, byte[] privateKeyJKS) throws Exception {
+        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+        PrivateKey privateKey = keyFactory.generatePrivate(new PKCS8EncodedKeySpec(privateKeyJKS));
+        byte[] decodedRSAMessage = Base64.getDecoder().decode(encryptedMessage);
+        Cipher cipher = Cipher.getInstance("RSA");
+        cipher.init(Cipher.DECRYPT_MODE, privateKey);
+        byte[] decryptedMessage = cipher.doFinal(decodedRSAMessage);
+        return new String(decryptedMessage);
+    }
+
     public static KeyPair generateRSAKeyPair() throws NoSuchAlgorithmException {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
         keyPairGenerator.initialize(512); // La taille commence à partir de 512
         return keyPairGenerator.generateKeyPair();
     }
 
-    public PublicKey publicKeyFromCertificate(String certificateName) throws Exception {
+    public static PublicKey publicKeyFromCertificate(String certificateName) throws Exception {
         FileInputStream fileInputStream = new FileInputStream(certificateName);
         CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
         Certificate certificate = certificateFactory.generateCertificate(fileInputStream);
+        System.out.println("==========================");
         System.out.println(certificate.toString());
+        System.out.println("==========================");
         return certificate.getPublicKey();
     }
 
-    public PrivateKey privateKeyFromKeyStore(String storeName, String jksPassword, String alias) throws Exception {
+    public static PrivateKey privateKeyFromKeyStore(String storeName, String jksPassword, String alias) throws Exception {
         FileInputStream fileInputStream = new FileInputStream(storeName);
         KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
         keyStore.load(fileInputStream, jksPassword.toCharArray());
