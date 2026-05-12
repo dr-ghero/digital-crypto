@@ -2,10 +2,11 @@ package cm.algoplex;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
+import java.security.*;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
 import java.util.Base64;
 
 public class CryptoUtilImpl {
@@ -37,5 +38,21 @@ public class CryptoUtilImpl {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
         keyPairGenerator.initialize(512); // La taille commence à partir de 512
         return keyPairGenerator.generateKeyPair();
+    }
+
+    public PublicKey publicKeyFromCertificate(String certificateName) throws Exception {
+        FileInputStream fileInputStream = new FileInputStream(certificateName);
+        CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
+        Certificate certificate = certificateFactory.generateCertificate(fileInputStream);
+        System.out.println(certificate.toString());
+        return certificate.getPublicKey();
+    }
+
+    public PrivateKey privateKeyFromKeyStore(String storeName, String jksPassword, String alias) throws Exception {
+        FileInputStream fileInputStream = new FileInputStream(storeName);
+        KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+        keyStore.load(fileInputStream, jksPassword.toCharArray());
+        Key key = keyStore.getKey(alias, jksPassword.toCharArray());
+        return (PrivateKey) key;
     }
 }

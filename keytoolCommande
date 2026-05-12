@@ -1,0 +1,2 @@
+keytool -genkey -alias georges -keyalg RSA -keystore georges.jks -keysize 2048 // Génère un keystore
+keytool -export -alias georges -keystore georges.jks -rfc -file myCertificate.cert // Génère un certificate à parti du keystore
