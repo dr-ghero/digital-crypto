@@ -1,6 +1,7 @@
 package cm.algoplex;
 
 import javax.crypto.Cipher;
+import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
@@ -79,5 +80,29 @@ public class CryptoUtilImpl {
         keyStore.load(fileInputStream, jksPassword.toCharArray());
         Key key = keyStore.getKey(alias, jksPassword.toCharArray());
         return (PrivateKey) key;
+    }
+
+
+//    Signature de documents
+
+    public static String hmacSHA256Sign(byte[] message, String secret) throws Exception {
+        SecretKeySpec signingKey = new SecretKeySpec(secret.getBytes(), "HmacSHA256");
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(signingKey);
+        byte[] signature = mac.doFinal(message);
+        return Base64.getEncoder().encodeToString(signature);
+    }
+
+    public static boolean hmacVerify(String document, String secret) throws Exception {
+        SecretKeySpec signingKey = new SecretKeySpec(secret.getBytes(), "HmacSHA256");
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(signingKey);
+        String[] splitedDocument = document.split("-");
+        String message = splitedDocument[0];
+        String signature = splitedDocument[1];
+        byte[] bytes = mac.doFinal(message.getBytes());
+        String encodedToString = Base64.getEncoder().encodeToString(bytes);
+        return encodedToString.equals(signature);
+
     }
 }

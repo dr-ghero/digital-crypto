@@ -12,7 +12,7 @@ public class TestRSAJKS {
         System.out.println("==>> Private Key: " + CryptoUtilImpl.encodeToBase64(privateKey.getEncoded()));
 
         String message = "Hello World";
-        String encryptToRSA = CryptoUtilImpl.encryptToRSA("Hello World", publicKey.getEncoded());
+        String encryptToRSA = CryptoUtilImpl.encryptToRSA(message, publicKey.getEncoded());
         System.out.println("encryptToRSA: " + encryptToRSA);
 
 //        ======================== Decrypte RSA Alg ===================
